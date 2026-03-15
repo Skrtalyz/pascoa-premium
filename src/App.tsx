@@ -1,0 +1,414 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState } from 'react';
+import { 
+  ShoppingBag, 
+  Truck, 
+  ShieldCheck, 
+  Star, 
+  CheckCircle2, 
+  ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  Plus,
+  Minus,
+  Heart,
+  Share2,
+  Search,
+  Menu,
+  User,
+  Package,
+  Clock,
+  CreditCard
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+
+// --- Components ---
+
+const Accordion = ({ title, children, defaultOpen = false }: { title: string, children: React.ReactNode, defaultOpen?: boolean }) => {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+  return (
+    <div className="border-b border-stone-200">
+      <button 
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full py-5 flex justify-between items-center text-left hover:text-brand-pink transition-colors"
+      >
+        <span className="font-bold text-stone-800 tracking-tight">{title}</span>
+        {isOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+      </button>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div 
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="pb-6 text-stone-600 text-sm leading-relaxed font-light">
+              {children}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+// --- Main App ---
+
+export default function App() {
+  const [selectedSize, setSelectedSize] = useState<string>('36');
+  const [mainImage, setMainImage] = useState('https://i.postimg.cc/zG0S9XnQ/Gemini-Generated-Image-7so3nx7so3nx7so3.png');
+  
+  const sizes = ['31', '32', '33', '34', '35', '36', '37', '38', '39', 'Personalizado'];
+  const thumbnails = [
+    'https://i.postimg.cc/zG0S9XnQ/Gemini-Generated-Image-7so3nx7so3nx7so3.png',
+    'https://i.postimg.cc/5tr527Kp/Gemini-Generated-Image-3eydlo3eydlo3eyd.png',
+    'https://i.postimg.cc/Xqf9xVjG/Gemini-Generated-Image-qf6n60qf6n60qf6n.png',
+    'https://i.postimg.cc/3rmj3ZX2/Gemini-Generated-Image-ivxvnwivxvnwivxv.png'
+  ];
+
+  return (
+    <div className="min-h-screen bg-white font-sans text-stone-900 selection:bg-rose-100">
+      {/* Announcement Bar */}
+      <div className="bg-brand-pink text-white py-2.5 px-4 text-center text-[11px] font-bold uppercase tracking-[0.2em]">
+        Frete Grátis para todo o Brasil • Envio Imediato
+      </div>
+
+      {/* Navigation */}
+      <nav className="border-b border-stone-100 sticky top-0 z-50 bg-white/95 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 h-28 flex items-center justify-between">
+          <div className="flex items-center gap-6 lg:hidden">
+            <Menu size={24} />
+          </div>
+          
+          <img 
+            src="https://i.postimg.cc/pV6pzJGC/Design-sem-nome-(21).png" 
+            alt="Outlet de Luxo" 
+            className="h-20 w-auto absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0"
+            referrerPolicy="no-referrer"
+          />
+
+          <div className="flex items-center gap-5">
+            <Search size={20} className="hidden sm:block cursor-pointer hover:text-brand-pink transition-colors" />
+            <User size={20} className="hidden sm:block cursor-pointer hover:text-brand-pink transition-colors" />
+            <div className="relative cursor-pointer group">
+              <ShoppingBag size={22} className="group-hover:text-brand-pink transition-colors" />
+              <span className="absolute -top-2 -right-2 bg-brand-pink text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <main className="max-w-7xl mx-auto px-4 py-8 lg:py-12">
+        {/* Breadcrumbs */}
+        <div className="flex items-center gap-2 text-[11px] text-stone-400 uppercase font-bold tracking-widest mb-8">
+          <a href="#" className="hover:text-stone-900">Início</a>
+          <ChevronRight size={10} />
+          <a href="#" className="hover:text-stone-900">Páscoa</a>
+          <ChevronRight size={10} />
+          <span className="text-stone-900">Combo Premium Páscoa de Luxo</span>
+        </div>
+
+        <div className="grid lg:grid-cols-12 gap-12">
+          {/* Left Column: Image Gallery */}
+          <div className="lg:col-span-7 space-y-4">
+            <div className="bg-stone-50 rounded-lg overflow-hidden border border-stone-100">
+              <motion.img 
+                key={mainImage}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                src={mainImage} 
+                alt="Product" 
+                className="w-full h-auto block"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+            <div className="grid grid-cols-4 gap-4">
+              {thumbnails.map((thumb, i) => (
+                <button 
+                  key={i}
+                  onClick={() => setMainImage(thumb)}
+                  className={`rounded-md overflow-hidden border-2 transition-all ${mainImage === thumb ? 'border-brand-pink' : 'border-transparent hover:border-stone-200'}`}
+                >
+                  <img src={thumb} alt={`Thumb ${i}`} className="w-full h-auto block" referrerPolicy="no-referrer" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Right Column: Product Info */}
+          <div className="lg:col-span-5 space-y-8">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-brand-pink uppercase tracking-widest bg-rose-50 px-3 py-1 rounded">Oferta Exclusiva</span>
+              </div>
+              
+              <h2 className="text-4xl font-black leading-tight text-stone-900 tracking-tight">
+                Combo Premium Páscoa de Luxo: Perfumes + Chocolates + Pantufa
+              </h2>
+
+              <div className="flex items-center gap-3">
+                <div className="flex text-amber-400">
+                  {[1, 2, 3, 4, 5].map(i => <Star key={i} size={16} fill="currentColor" />)}
+                </div>
+                <span className="text-sm font-bold text-stone-500 underline underline-offset-4 cursor-pointer">4.9/5 (1.284 avaliações)</span>
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center gap-3">
+                <span className="text-stone-400 line-through text-xl">R$ 99,90</span>
+                <span className="text-4xl font-black text-brand-pink">R$ 49,92</span>
+              </div>
+              <p className="text-emerald-600 text-sm font-bold flex items-center gap-1">
+                <CheckCircle2 size={16} /> Economia de 50% • Em estoque
+              </p>
+            </div>
+
+            <div className="h-px bg-stone-100" />
+
+            {/* Size Selector */}
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <label className="text-xs font-bold uppercase tracking-widest text-stone-500">Tamanho da Pantufa</label>
+                <button className="text-[10px] font-bold text-stone-400 underline uppercase tracking-wider">Guia de Tamanhos</button>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {sizes.map(size => (
+                  <button
+                    key={size}
+                    onClick={() => setSelectedSize(size)}
+                    className={`min-w-[60px] h-12 flex items-center justify-center border-2 text-xs font-bold transition-all rounded-md ${
+                      selectedSize === size 
+                        ? 'border-stone-900 bg-stone-900 text-white' 
+                        : 'border-stone-200 hover:border-stone-400 text-stone-600'
+                    }`}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+              {selectedSize === 'Personalizado' && (
+                <motion.div 
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="pt-2"
+                >
+                  <input 
+                    type="text" 
+                    placeholder="Digite seu tamanho (ex: 40, 42...)"
+                    className="w-full p-4 rounded-md border border-stone-200 focus:border-stone-900 outline-none text-sm"
+                  />
+                </motion.div>
+              )}
+            </div>
+
+            {/* CTA */}
+            <div className="space-y-6">
+              <div className="space-y-4">
+                <a 
+                  href="https://www.ggcheckout.com/checkout/v5/GIlhk4A5ifZZ3BCma5zc"
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-6 rounded-md transition-all shadow-lg active:scale-[0.98] text-sm uppercase tracking-widest flex items-center justify-center"
+                >
+                  COMPRAR AGORA
+                </a>
+              </div>
+
+              <div className="flex flex-col items-center gap-4 pt-4">
+                <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest flex items-center gap-2">
+                  <ShieldCheck size={14} className="text-emerald-500" /> Pagamento 100% Seguro e Criptografado
+                </p>
+              </div>
+            </div>
+
+            {/* Trust Badges */}
+            <div className="grid grid-cols-2 gap-4 pt-8 border-t border-stone-100">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-stone-50 rounded-full">
+                  <Truck size={18} className="text-stone-600" />
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-wider">
+                  <p className="text-stone-900">Frete Grátis</p>
+                  <p className="text-stone-400">Todo o Brasil</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-stone-50 rounded-full">
+                  <Package size={18} className="text-stone-600" />
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-wider">
+                  <p className="text-stone-900">Devolução</p>
+                  <p className="text-stone-400">Até 7 dias</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Details Section (Accordions) */}
+        <div className="mt-20 max-w-3xl">
+          <Accordion title="DESCRIÇÃO" defaultOpen={true}>
+            <p className="mb-4">
+              Celebre a Páscoa com o máximo de sofisticação. Este combo exclusivo foi montado para proporcionar uma experiência sensorial completa, unindo a alta perfumaria árabe e nacional com o melhor do chocolate premium.
+            </p>
+            <ul className="list-disc pl-5 space-y-2">
+              <li><strong>Lattafa Yara (100ml):</strong> O perfume árabe mais viral do TikTok. Uma fragrância gourmand viciante com notas de orquídea, heliotrópio e tangerina.</li>
+              <li><strong>Eudora EDP:</strong> Elegância atemporal com fixação impecável.</li>
+              <li><strong>Ovo Cacau Show Ursinhos Carinhosos:</strong> Chocolate ao leite com uma pantufa exclusiva e ultra macia.</li>
+              <li><strong>Ovo laCreme 360g:</strong> A linha mais cremosa da Cacau Show para os verdadeiros amantes de chocolate.</li>
+            </ul>
+          </Accordion>
+          
+          <Accordion title="ESPECIFICAÇÕES TÉCNICAS">
+            <div className="grid grid-cols-2 gap-y-4 text-xs">
+              <div className="font-bold text-stone-400 uppercase tracking-wider">Marca Perfume 1</div>
+              <div className="text-stone-900 font-bold">Lattafa (Importado)</div>
+              
+              <div className="font-bold text-stone-400 uppercase tracking-wider">Volume</div>
+              <div className="text-stone-900 font-bold">100ml</div>
+              
+              <div className="font-bold text-stone-400 uppercase tracking-wider">Marca Chocolate</div>
+              <div className="text-stone-900 font-bold">Cacau Show</div>
+              
+              <div className="font-bold text-stone-400 uppercase tracking-wider">Material Pantufa</div>
+              <div className="text-stone-900 font-bold">Pelúcia Premium (Antialérgica)</div>
+              
+              <div className="font-bold text-stone-400 uppercase tracking-wider">Garantia</div>
+              <div className="text-stone-900 font-bold">90 dias contra defeitos</div>
+            </div>
+          </Accordion>
+
+          <Accordion title="POLÍTICAS DE ENTREGA">
+            <p className="mb-4">
+              Trabalhamos com os melhores parceiros logísticos para garantir que seu presente de Páscoa chegue impecável e dentro do prazo.
+            </p>
+            <div className="space-y-4">
+              <div className="flex gap-3">
+                <Truck size={18} className="text-brand-pink shrink-0" />
+                <div>
+                  <p className="font-bold text-stone-800 text-sm">Prazo de Postagem</p>
+                  <p className="text-stone-500 text-xs">Seu pedido será despachado em até 24h úteis após a confirmação do pagamento.</p>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <Clock size={18} className="text-brand-pink shrink-0" />
+                <div>
+                  <p className="font-bold text-stone-800 text-sm">Prazo de Entrega</p>
+                  <p className="text-stone-500 text-xs">Capitais: 3 a 7 dias úteis. Interior: 5 a 12 dias úteis.</p>
+                </div>
+              </div>
+            </div>
+          </Accordion>
+        </div>
+
+        {/* Reviews Section */}
+        <section className="mt-32 border-t border-stone-100 pt-20">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
+            <div>
+              <h3 className="text-3xl font-black text-stone-900 tracking-tight">Avaliações de Clientes</h3>
+              <div className="flex items-center gap-4 mt-2">
+                <div className="flex text-amber-400">
+                  {[1, 2, 3, 4, 5].map(i => <Star key={i} size={20} fill="currentColor" />)}
+                </div>
+                <span className="font-bold text-stone-900">4.9 de 5 estrelas</span>
+              </div>
+            </div>
+            <button className="bg-white border-2 border-stone-900 text-stone-900 font-black px-8 py-4 rounded-md hover:bg-stone-900 hover:text-white transition-all text-xs uppercase tracking-widest">
+              ESCREVER UMA AVALIAÇÃO
+            </button>
+          </div>
+
+          <div className="relative">
+            <div className="grid md:grid-cols-2 gap-12 max-h-[300px] overflow-hidden">
+              {[
+                {
+                  name: "Ana Paula M.",
+                  date: "12 de Março, 2026",
+                  comment: "Simplesmente apaixonada por esse kit! O perfume Yara é maravilhoso e a pantufa é super confortável. A entrega foi muito rápida.",
+                  image: "https://picsum.photos/seed/review1/100/100"
+                },
+                {
+                  name: "Ricardo S.",
+                  date: "10 de Março, 2026",
+                  comment: "Comprei para minha namorada e ela amou. O chocolate laCreme é o melhor que existe. Recomendo muito!",
+                  image: "https://picsum.photos/seed/review2/100/100"
+                }
+              ].map((review, i) => (
+                <div key={i} className="space-y-4">
+                  <div className="flex items-center gap-4">
+                    <img src={review.image} className="w-12 h-12 rounded-full" alt="User" referrerPolicy="no-referrer" />
+                    <div>
+                      <p className="font-bold text-stone-900">{review.name}</p>
+                      <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">{review.date}</p>
+                    </div>
+                  </div>
+                  <div className="flex text-amber-400">
+                    {[1, 2, 3, 4, 5].map(i => <Star key={i} size={14} fill="currentColor" />)}
+                  </div>
+                  <p className="text-stone-600 text-sm leading-relaxed italic font-light">"{review.comment}"</p>
+                </div>
+              ))}
+            </div>
+            {/* Fade Overlay */}
+            <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent pointer-events-none" />
+          </div>
+
+          {/* See More Button */}
+          <div className="flex justify-center mt-8">
+            <button className="group flex flex-col items-center gap-2">
+              <span className="text-stone-400 font-bold text-[11px] uppercase tracking-[0.2em] group-hover:text-stone-900 transition-colors">
+                + Ver Mais Avaliações (147)
+              </span>
+              <ChevronDown size={16} className="text-stone-300 group-hover:text-stone-900 transition-all" />
+            </button>
+          </div>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-stone-50 border-t border-stone-100 py-20 px-4 mt-32">
+        <div className="max-w-7xl mx-auto grid md:grid-cols-3 gap-12">
+          <div className="space-y-6">
+            <img 
+              src="https://i.postimg.cc/pV6pzJGC/Design-sem-nome-(21).png" 
+              alt="Bella Donna" 
+              className="h-24 w-auto"
+              referrerPolicy="no-referrer"
+            />
+            <p className="text-xs text-stone-500 leading-relaxed font-light">
+              Sua curadoria exclusiva de presentes premium. Unindo o luxo da perfumaria internacional com a doçura da Páscoa brasileira.
+            </p>
+          </div>
+          <div className="space-y-6">
+            <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-stone-900">Atendimento</h4>
+            <ul className="text-xs text-stone-500 space-y-3">
+              <li className="hover:text-brand-pink cursor-pointer transition-colors">Fale Conosco</li>
+              <li className="hover:text-brand-pink cursor-pointer transition-colors">WhatsApp: (11) 92948-1859</li>
+              <li className="hover:text-brand-pink cursor-pointer transition-colors">E-mail: suporte@belladonna.com</li>
+            </ul>
+          </div>
+          <div className="space-y-6">
+            <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-stone-900">Institucional</h4>
+            <ul className="text-xs text-stone-500 space-y-3">
+              <li className="hover:text-brand-pink cursor-pointer transition-colors">Sobre Nós</li>
+              <li className="hover:text-brand-pink cursor-pointer transition-colors">Políticas de Privacidade</li>
+              <li className="hover:text-brand-pink cursor-pointer transition-colors">Termos de Serviço</li>
+            </ul>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto mt-20 pt-8 border-t border-stone-200 flex flex-col md:flex-row justify-between items-center gap-6">
+          <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">© 2026 Bella Donna. Todos os direitos reservados.</p>
+          <div className="flex gap-4 opacity-30 grayscale">
+            <CreditCard size={20} />
+            <ShoppingBag size={20} />
+            <ShieldCheck size={20} />
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
