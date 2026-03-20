@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   ShoppingBag, 
   Truck, 
@@ -22,11 +22,116 @@ import {
   User,
   Package,
   Clock,
-  CreditCard
+  CreditCard,
+  Volume2,
+  VolumeX,
+  Play,
+  Pause,
+  RotateCcw
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 // --- Components ---
+
+const CustomVideoPlayer = ({ src }: { src: string }) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isMuted, setIsMuted] = useState(true);
+  const [hasInteracted, setHasInteracted] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isEnded, setIsEnded] = useState(false);
+
+  const togglePlay = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!videoRef.current) return;
+    if (isPlaying) {
+      videoRef.current.pause();
+    } else {
+      videoRef.current.play();
+    }
+    setIsPlaying(!isPlaying);
+  };
+
+  const handleInteraction = () => {
+    if (!videoRef.current) return;
+    if (!hasInteracted) {
+      videoRef.current.currentTime = 0;
+      videoRef.current.muted = false;
+      setIsMuted(false);
+      setHasInteracted(true);
+      videoRef.current.play();
+      setIsPlaying(true);
+      setIsEnded(false);
+    } else {
+      togglePlay({ stopPropagation: () => {} } as any);
+    }
+  };
+
+  const handleReplay = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!videoRef.current) return;
+    videoRef.current.currentTime = 0;
+    videoRef.current.play();
+    setIsPlaying(true);
+    setIsEnded(false);
+  };
+
+  return (
+    <div 
+      className="relative w-full h-full group cursor-pointer"
+      onClick={handleInteraction}
+    >
+      <video
+        ref={videoRef}
+        src={src}
+        className="w-full h-auto block"
+        autoPlay
+        muted={isMuted}
+        playsInline
+        onEnded={() => {
+          setIsEnded(true);
+          setIsPlaying(false);
+        }}
+      />
+      
+      {/* Overlay: Click to unmute */}
+      {!hasInteracted && !isEnded && (
+        <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-white transition-opacity group-hover:bg-black/50">
+          <div className="bg-stone-900/80 p-4 rounded-full mb-4 animate-bounce">
+            <VolumeX size={32} />
+          </div>
+          <p className="font-black text-lg uppercase tracking-widest text-center px-6">
+            Clique para ouvir o depoimento
+          </p>
+        </div>
+      )}
+
+      {/* Controls: Play/Pause (only shown after interaction and if not ended) */}
+      {hasInteracted && !isEnded && (
+        <div className="absolute bottom-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button 
+            onClick={togglePlay}
+            className="bg-stone-900/80 p-2 rounded-full text-white hover:bg-stone-900"
+          >
+            {isPlaying ? <Pause size={20} /> : <Play size={20} />}
+          </button>
+        </div>
+      )}
+
+      {/* End State: Watch Again */}
+      {isEnded && (
+        <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white">
+          <button 
+            onClick={handleReplay}
+            className="bg-white text-stone-900 font-black px-8 py-4 rounded-md flex items-center gap-3 hover:scale-105 transition-transform uppercase tracking-widest text-sm"
+          >
+            <RotateCcw size={20} />
+            Ver Novamente
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const Accordion = ({ title, children, defaultOpen = false }: { title: string, children: React.ReactNode, defaultOpen?: boolean }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
@@ -322,20 +427,27 @@ export default function App() {
             </button>
           </div>
 
+          {/* Featured Video Review */}
+          <div className="mb-16 max-w-2xl mx-auto overflow-hidden rounded-2xl border-4 border-stone-900 shadow-2xl">
+            <CustomVideoPlayer src="https://www.dropbox.com/scl/fi/dtto950uslbod2j749ij8/depoimento-perfume-pascoa-1.mp4?rlkey=i7cj173zv7ngmhs2y0bkh7ewl&st=dpd0djdn&raw=1" />
+          </div>
+
           <div className="relative">
-            <div className="grid md:grid-cols-2 gap-12 max-h-[300px] overflow-hidden">
+            <div className="grid md:grid-cols-2 gap-12">
               {[
                 {
                   name: "Ana Paula M.",
                   date: "12 de Março, 2026",
                   comment: "Simplesmente apaixonada por esse kit! O perfume Yara é maravilhoso e a pantufa é super confortável. A entrega foi muito rápida.",
-                  image: "https://picsum.photos/seed/review1/100/100"
+                  image: "https://i.postimg.cc/nh7kB9Dh/image.png",
+                  reviewImage: "https://i.postimg.cc/sgZWbFjk/novo.webp"
                 },
                 {
                   name: "Ricardo S.",
                   date: "10 de Março, 2026",
                   comment: "Comprei para minha namorada e ela amou. O chocolate laCreme é o melhor que existe. Recomendo muito!",
-                  image: "https://picsum.photos/seed/review2/100/100"
+                  image: "https://i.postimg.cc/gk7SvPtM/image.png",
+                  reviewImage: "https://i.postimg.cc/hj86r3Qr/nv.webp"
                 }
               ].map((review, i) => (
                 <div key={i} className="space-y-4">
@@ -350,11 +462,20 @@ export default function App() {
                     {[1, 2, 3, 4, 5].map(i => <Star key={i} size={14} fill="currentColor" />)}
                   </div>
                   <p className="text-stone-600 text-sm leading-relaxed italic font-light">"{review.comment}"</p>
+                  {review.reviewImage && (
+                    <div className="mt-4 rounded-lg overflow-hidden border border-stone-100">
+                      <img 
+                        src={review.reviewImage} 
+                        className="w-full h-auto block" 
+                        alt="Review product" 
+                        referrerPolicy="no-referrer" 
+                      />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
-            {/* Fade Overlay */}
-            <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent pointer-events-none" />
+            {/* Fade Overlay removed to show full content */}
           </div>
 
           {/* See More Button */}
