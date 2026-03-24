@@ -316,7 +316,7 @@ export default function App() {
             <div className="space-y-6">
               <div className="space-y-4">
                 <a 
-                  href="https://www.ggcheckout.com/checkout/v3/GIlhk4A5ifZZ3BCma5zc"
+                  href="https://pagar.belladonna.cyou/checkout/v3/GIlhk4A5ifZZ3BCma5zc"
                   className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-6 rounded-md transition-all shadow-lg active:scale-[0.98] text-sm uppercase tracking-widest flex items-center justify-center"
                 >
                   COMPRAR AGORA
