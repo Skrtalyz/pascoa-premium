@@ -33,6 +33,22 @@ import { motion, AnimatePresence } from 'motion/react';
 
 // --- Components ---
 
+const appendUrlParams = (url: string) => {
+  if (typeof window === 'undefined') return url;
+  const search = window.location.search;
+  if (!search || url === '#' || url.startsWith('javascript:') || url.startsWith('tel:') || url.startsWith('mailto:')) return url;
+  
+  const cleanSearch = search.startsWith('?') ? search.substring(1) : search;
+  const urlObj = new URL(url.startsWith('http') ? url : window.location.origin + (url.startsWith('/') ? url : '/' + url));
+  
+  const params = new URLSearchParams(cleanSearch);
+  params.forEach((value, key) => {
+    urlObj.searchParams.set(key, value);
+  });
+  
+  return urlObj.toString();
+};
+
 const CustomVideoPlayer = ({ src }: { src: string }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);
@@ -40,8 +56,7 @@ const CustomVideoPlayer = ({ src }: { src: string }) => {
   const [isPlaying, setIsPlaying] = useState(true);
   const [isEnded, setIsEnded] = useState(false);
 
-  const togglePlay = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const togglePlay = () => {
     if (!videoRef.current) return;
     if (isPlaying) {
       videoRef.current.pause();
@@ -62,12 +77,11 @@ const CustomVideoPlayer = ({ src }: { src: string }) => {
       setIsPlaying(true);
       setIsEnded(false);
     } else {
-      togglePlay({ stopPropagation: () => {} } as any);
+      togglePlay();
     }
   };
 
-  const handleReplay = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleReplay = () => {
     if (!videoRef.current) return;
     videoRef.current.currentTime = 0;
     videoRef.current.play();
@@ -78,7 +92,7 @@ const CustomVideoPlayer = ({ src }: { src: string }) => {
   return (
     <div 
       className="relative w-full h-full group cursor-pointer"
-      onClick={handleInteraction}
+      onClick={() => handleInteraction()}
     >
       <video
         ref={videoRef}
@@ -109,7 +123,7 @@ const CustomVideoPlayer = ({ src }: { src: string }) => {
       {hasInteracted && !isEnded && (
         <div className="absolute bottom-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
           <button 
-            onClick={togglePlay}
+            onClick={() => togglePlay()}
             className="bg-stone-900/80 p-2 rounded-full text-white hover:bg-stone-900"
           >
             {isPlaying ? <Pause size={20} /> : <Play size={20} />}
@@ -121,7 +135,7 @@ const CustomVideoPlayer = ({ src }: { src: string }) => {
       {isEnded && (
         <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white">
           <button 
-            onClick={handleReplay}
+            onClick={() => handleReplay()}
             className="bg-white text-stone-900 font-black px-8 py-4 rounded-md flex items-center gap-3 hover:scale-105 transition-transform uppercase tracking-widest text-sm"
           >
             <RotateCcw size={20} />
@@ -168,6 +182,31 @@ export default function App() {
   const [selectedSize, setSelectedSize] = useState<string>('36');
   const [mainImage, setMainImage] = useState('https://i.postimg.cc/zG0S9XnQ/Gemini-Generated-Image-7so3nx7so3nx7so3.png');
   
+  const handlePurchase = () => {
+    // Capturamos apenas dados simples para evitar erros de estrutura circular
+    const checkoutUrl = appendUrlParams("https://pagar.belladonna.cyou/checkout/v3/GIlhk4A5ifZZ3BCma5zc");
+    window.location.href = checkoutUrl;
+  };
+
+  const handleReviewClick = () => {
+    // Evitamos passar o evento ou o elemento do botão
+    alert("Funcionalidade de avaliação em breve!");
+  };
+
+  const handleSizeSelect = (size: string) => {
+    // Garantimos que apenas a string do tamanho seja salva
+    if (typeof size === 'string') {
+      setSelectedSize(size);
+    }
+  };
+
+  const handleImageSelect = (imgUrl: string) => {
+    // Garantimos que apenas a string da URL seja salva
+    if (typeof imgUrl === 'string') {
+      setMainImage(imgUrl);
+    }
+  };
+
   const sizes = ['31', '32', '33', '34', '35', '36', '37', '38', '39', 'Personalizado'];
   const thumbnails = [
     'https://i.postimg.cc/zG0S9XnQ/Gemini-Generated-Image-7so3nx7so3nx7so3.png',
@@ -175,6 +214,30 @@ export default function App() {
     'https://i.postimg.cc/Xqf9xVjG/Gemini-Generated-Image-qf6n60qf6n60qf6n.png',
     'https://i.postimg.cc/3rmj3ZX2/Gemini-Generated-Image-ivxvnwivxvnwivxv.png'
   ];
+
+  useEffect(() => {
+    const search = window.location.search;
+    if (!search) return;
+
+    const updateLinks = () => {
+      const links = document.querySelectorAll('a');
+      links.forEach(link => {
+        const url = link.getAttribute('href');
+        if (url && !url.startsWith('#') && !url.startsWith('javascript:') && !url.startsWith('tel:') && !url.startsWith('mailto:')) {
+          const cleanSearch = search.startsWith('?') ? search.substring(1) : search;
+          if (!url.includes(cleanSearch)) {
+            const separator = url.includes('?') ? '&' : '?';
+            link.setAttribute('href', `${url}${separator}${cleanSearch}`);
+          }
+        }
+      });
+    };
+
+    updateLinks();
+    const observer = new MutationObserver(updateLinks);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div className="min-h-screen bg-white font-sans text-stone-900 selection:bg-rose-100">
@@ -236,7 +299,7 @@ export default function App() {
               {thumbnails.map((thumb, i) => (
                 <button 
                   key={i}
-                  onClick={() => setMainImage(thumb)}
+                  onClick={() => handleImageSelect(thumb)}
                   className={`rounded-md overflow-hidden border-2 transition-all ${mainImage === thumb ? 'border-brand-pink' : 'border-transparent hover:border-stone-200'}`}
                 >
                   <img src={thumb} alt={`Thumb ${i}`} className="w-full h-auto block" referrerPolicy="no-referrer" />
@@ -286,7 +349,7 @@ export default function App() {
                 {sizes.map(size => (
                   <button
                     key={size}
-                    onClick={() => setSelectedSize(size)}
+                    onClick={() => handleSizeSelect(size)}
                     className={`min-w-[60px] h-12 flex items-center justify-center border-2 text-xs font-bold transition-all rounded-md ${
                       selectedSize === size 
                         ? 'border-stone-900 bg-stone-900 text-white' 
@@ -316,7 +379,7 @@ export default function App() {
             <div className="space-y-6">
               <div className="space-y-4">
                 <a 
-                  href="https://pagar.belladonna.cyou/checkout/v3/GIlhk4A5ifZZ3BCma5zc"
+                  href={appendUrlParams("https://pagar.belladonna.cyou/checkout/v3/GIlhk4A5ifZZ3BCma5zc")}
                   className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-6 rounded-md transition-all shadow-lg active:scale-[0.98] text-sm uppercase tracking-widest flex items-center justify-center"
                 >
                   COMPRAR AGORA
@@ -410,81 +473,83 @@ export default function App() {
           </Accordion>
         </div>
 
-        {/* Reviews Section */}
+        {/* Reviews Section - REWRITTEN FROM ZERO */}
         <section className="mt-32 border-t border-stone-100 pt-20">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
             <div>
               <h3 className="text-3xl font-black text-stone-900 tracking-tight">Avaliações de Clientes</h3>
               <div className="flex items-center gap-4 mt-2">
                 <div className="flex text-amber-400">
-                  {[1, 2, 3, 4, 5].map(i => <Star key={i} size={20} fill="currentColor" />)}
+                  <Star size={20} fill="currentColor" />
+                  <Star size={20} fill="currentColor" />
+                  <Star size={20} fill="currentColor" />
+                  <Star size={20} fill="currentColor" />
+                  <Star size={20} fill="currentColor" />
                 </div>
                 <span className="font-bold text-stone-900">4.9 de 5 estrelas</span>
               </div>
             </div>
-            <button className="bg-white border-2 border-stone-900 text-stone-900 font-black px-8 py-4 rounded-md hover:bg-stone-900 hover:text-white transition-all text-xs uppercase tracking-widest">
+            <button 
+              onClick={() => handleReviewClick()}
+              className="bg-white border-2 border-stone-900 text-stone-900 font-black px-8 py-4 rounded-md hover:bg-stone-900 hover:text-white transition-all text-xs uppercase tracking-widest"
+            >
               ESCREVER UMA AVALIAÇÃO
             </button>
           </div>
 
-          {/* Featured Video Review */}
+          {/* Video Review Container */}
           <div className="mb-16 max-w-2xl mx-auto overflow-hidden rounded-2xl border-4 border-stone-900 shadow-2xl">
             <CustomVideoPlayer src="https://www.dropbox.com/scl/fi/dtto950uslbod2j749ij8/depoimento-perfume-pascoa-1.mp4?rlkey=i7cj173zv7ngmhs2y0bkh7ewl&st=dpd0djdn&raw=1" />
           </div>
 
-          <div className="relative">
-            <div className="grid md:grid-cols-2 gap-12">
-              {[
-                {
-                  name: "Ana Paula M.",
-                  date: "12 de Março, 2026",
-                  comment: "Simplesmente apaixonada por esse kit! O perfume Yara é maravilhoso e a pantufa é super confortável. A entrega foi muito rápida.",
-                  image: "https://i.postimg.cc/nh7kB9Dh/image.png",
-                  reviewImage: "https://i.postimg.cc/sgZWbFjk/novo.webp"
-                },
-                {
-                  name: "Ricardo S.",
-                  date: "10 de Março, 2026",
-                  comment: "Comprei para minha namorada e ela amou. O chocolate laCreme é o melhor que existe. Recomendo muito!",
-                  image: "https://i.postimg.cc/gk7SvPtM/image.png",
-                  reviewImage: "https://i.postimg.cc/hj86r3Qr/nv.webp"
-                }
-              ].map((review, i) => (
-                <div key={i} className="space-y-4">
-                  <div className="flex items-center gap-4">
-                    <img src={review.image} className="w-12 h-12 rounded-full" alt="User" referrerPolicy="no-referrer" />
-                    <div>
-                      <p className="font-bold text-stone-900">{review.name}</p>
-                      <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">{review.date}</p>
-                    </div>
-                  </div>
-                  <div className="flex text-amber-400">
-                    {[1, 2, 3, 4, 5].map(i => <Star key={i} size={14} fill="currentColor" />)}
-                  </div>
-                  <p className="text-stone-600 text-sm leading-relaxed italic font-light">"{review.comment}"</p>
-                  {review.reviewImage && (
-                    <div className="mt-4 rounded-lg overflow-hidden border border-stone-100">
-                      <img 
-                        src={review.reviewImage} 
-                        className="w-full h-auto block" 
-                        alt="Review product" 
-                        referrerPolicy="no-referrer" 
-                      />
-                    </div>
-                  )}
+          <div className="grid md:grid-cols-2 gap-12">
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                <img src="https://i.postimg.cc/nh7kB9Dh/image.png" className="w-12 h-12 rounded-full" alt="User" referrerPolicy="no-referrer" />
+                <div>
+                  <p className="font-bold text-stone-900">Ana Paula M.</p>
+                  <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">12 de Março, 2026</p>
                 </div>
-              ))}
+              </div>
+              <div className="flex text-amber-400">
+                <Star size={14} fill="currentColor" />
+                <Star size={14} fill="currentColor" />
+                <Star size={14} fill="currentColor" />
+                <Star size={14} fill="currentColor" />
+                <Star size={14} fill="currentColor" />
+              </div>
+              <p className="text-stone-600 text-sm leading-relaxed italic font-light">"Simplesmente apaixonada por esse kit! O perfume Yara é maravilhoso e a pantufa é super confortável. A entrega foi muito rápida."</p>
+              <div className="mt-4 rounded-lg overflow-hidden border border-stone-100">
+                <img src="https://i.postimg.cc/sgZWbFjk/novo.webp" className="w-full h-auto block" alt="Review" referrerPolicy="no-referrer" />
+              </div>
             </div>
-            {/* Fade Overlay removed to show full content */}
+
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                <img src="https://i.postimg.cc/gk7SvPtM/image.png" className="w-12 h-12 rounded-full" alt="User" referrerPolicy="no-referrer" />
+                <div>
+                  <p className="font-bold text-stone-900">Ricardo S.</p>
+                  <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">10 de Março, 2026</p>
+                </div>
+              </div>
+              <div className="flex text-amber-400">
+                <Star size={14} fill="currentColor" />
+                <Star size={14} fill="currentColor" />
+                <Star size={14} fill="currentColor" />
+                <Star size={14} fill="currentColor" />
+                <Star size={14} fill="currentColor" />
+              </div>
+              <p className="text-stone-600 text-sm leading-relaxed italic font-light">"Comprei para minha namorada e ela amou. O chocolate laCreme é o melhor que existe. Recomendo muito!"</p>
+              <div className="mt-4 rounded-lg overflow-hidden border border-stone-100">
+                <img src="https://i.postimg.cc/hj86r3Qr/nv.webp" className="w-full h-auto block" alt="Review" referrerPolicy="no-referrer" />
+              </div>
+            </div>
           </div>
 
-          {/* See More Button */}
-          <div className="flex justify-center mt-8">
-            <button className="group flex flex-col items-center gap-2">
-              <span className="text-stone-400 font-bold text-[11px] uppercase tracking-[0.2em] group-hover:text-stone-900 transition-colors">
-                + Ver Mais Avaliações (147)
-              </span>
-              <ChevronDown size={16} className="text-stone-300 group-hover:text-stone-900 transition-all" />
+          <div className="flex justify-center mt-12">
+            <button className="flex flex-col items-center gap-2 text-stone-400 hover:text-stone-900 transition-colors">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em]">+ Ver Mais Avaliações (147)</span>
+              <ChevronDown size={16} />
             </button>
           </div>
         </section>
